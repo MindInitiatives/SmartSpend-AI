@@ -1,0 +1,30 @@
+# SmartSpend AI - Python dependencies
+
+# Core ML
+torch>=2.1.0
+transformers>=4.38.0
+datasets>=2.18.0
+
+# Data
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+faker>=24.0.0
+pyarrow>=14.0.0
+
+# Visualisation (evaluation only)
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ONNX export (server deployment)
+onnx>=1.15.0
+onnxruntime>=1.17.0
+
+# TF.js export (browser deployment)
+# Only needed when running src/training/export_tfjs.py
+tensorflow>=2.15.0
+tensorflowjs>=4.15.0
+
+# Utilities
+tqdm>=4.66.0
+python-dotenv>=1.0.0

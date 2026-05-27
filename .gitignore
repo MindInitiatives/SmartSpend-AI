@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Data - too large for git
+data/raw/
+data/processed/
+data/synthetic/
+
+# Model weights - use Git LFS or host on HuggingFace Hub
+checkpoints/
+model-export/tfjs/
+model-export/vocab.json
+# Keep config.json - small, useful to version
+!model-export/config.json
+
+# Node.js (browser package)
+node_modules/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
