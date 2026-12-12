@@ -4,17 +4,22 @@ __pycache__/
 venv/
 .env
 
-# Data - too large for git
-data/raw/
-data/processed/
-data/synthetic/
+# Data — never commit real or processed data
+data/
 
-# Model weights - use Git LFS or host on HuggingFace Hub
+# Model weights and binary artefacts
 checkpoints/
+model-export/_savedmodel/
 model-export/tfjs/
 model-export/vocab.json
-# Keep config.json - small, useful to version
+*.safetensors
+*.pt
+
+# Keep the small config that the browser package reads
 !model-export/config.json
+
+# Training run artefacts
+runs/
 
 # Node.js (browser package)
 node_modules/
