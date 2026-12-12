@@ -135,9 +135,26 @@
     79,
     93
   ],
-  "november_increase_causes": [
-    "Hospital bill: REDDINGTON HOSPITAL LEKKI, row containing debit 82500.00 on 10/11/2026",
-    "Increased Food spending in November: 8 food transactions vs 4 in September",
-    "Increased Transport spending in November: 10 transport transactions vs 5 in September"
-  ]
+  "november_vs_october": {
+    "note": "Computed by compare_periods(df_truth, '2026-10', '2026-11').",
+    "oct_total": "275600.00",
+    "nov_total": "325400.00",
+    "abs_change": "49800.00",
+    "pct_change": 18.1,
+    "increases": [
+      {"category": "Health",   "oct": "6500.00",  "nov": "94500.00", "abs_change": "88000.00", "pct_change": 1353.8,
+       "note": "Reddington Hospital LEKKI 82500.00 on 10/11/2026 drives the spike"},
+      {"category": "Food",     "oct": "18700.00", "nov": "37000.00", "abs_change": "18300.00", "pct_change": 97.9},
+      {"category": "Services", "oct": "10000.00", "nov": "15000.00", "abs_change": "5000.00",  "pct_change": 50.0},
+      {"category": "Charity",  "oct": "8000.00",  "nov": "13000.00", "abs_change": "5000.00",  "pct_change": 62.5}
+    ],
+    "decreases": [
+      {"category": "Allowance",    "oct": "75000.00", "nov": "40000.00", "abs_change": "-35000.00", "pct_change": -46.7},
+      {"category": "Airtime",      "oct": "20500.00", "nov": "4500.00",  "abs_change": "-16000.00", "pct_change": -78.0},
+      {"category": "Transport",    "oct": "27900.00", "nov": "23300.00", "abs_change": "-4600.00",  "pct_change": -16.5},
+      {"category": "Groceries",    "oct": "56500.00", "nov": "51000.00", "abs_change": "-5500.00",  "pct_change": -9.7},
+      {"category": "Others",       "oct": "9500.00",  "nov": "6000.00",  "abs_change": "-3500.00",  "pct_change": -36.8},
+      {"category": "Bills",        "oct": "36500.00", "nov": "34600.00", "abs_change": "-1900.00",  "pct_change": -5.2}
+    ]
+  }
 }

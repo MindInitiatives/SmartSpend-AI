@@ -164,11 +164,14 @@ def main() -> None:
         print(f"  Pct change : {cp['pct_change']}")
         print(f"\n  {'Category':<20} {'a':>12}  {'b':>12}  {'abs_chg':>12}  {'pct_chg':>8}  {'share%':>7}")
         print(f"  {'-'*20}  {'-'*10}  {'-'*10}  {'-'*10}  {'-'*8}  {'-'*7}")
+        def _fmt_num(v: "float | None") -> str:
+            return "n/a" if v is None else str(v)
+
         for r in cp["categories"]:
             print(
                 f"  {r['category']:<20} {r['a']:>12}  {r['b']:>12}  "
-                f"{r['abs_change']:>12}  {str(r['pct_change'] or 'n/a'):>8}  "
-                f"{str(r['share_of_change_pct'] or 'n/a'):>7}"
+                f"{r['abs_change']:>12}  {_fmt_num(r['pct_change']):>8}  "
+                f"{_fmt_num(r['share_of_change_pct']):>7}"
             )
         print(f"\n  Largest {pb} transactions in increased categories:")
         for t in cp["largest_b_transactions_in_increased_categories"]:
@@ -239,14 +242,62 @@ def main() -> None:
         print(f"  Ambiguous flagged: {ambiguous_flagged}/{len(ambiguous_rows)}")
         print(f"  Source=disagreement: {disagreement_count}")
         print(f"  Source=rules_fallback: {fallback_count}")
-        print(f"\n  Confusion list ({len(confusion)} wrong rows):")
-        for c in confusion:
-            conf_str = f"{c['confidence']:.3f}" if c["confidence"] is not None else "n/a"
-            print(
-                f"    row {c['row']:>3}  {c['description'][:40]:<40}  "
-                f"pred={c['predicted']:<15}  true={c['true']:<15}  "
-                f"conf={conf_str}  src={c['source']}"
+
+        # ── Escalation breakdown ──────────────────────────────────────────────
+        # Gather per-row correct/needs_review status
+        all_rows_info = []
+        for row_num, true_cat in true_cats.items():
+            txn_id = row_to_id.get(int(row_num))
+            if txn_id is None or txn_id not in df_map.index:
+                continue
+            row = df_map.loc[txn_id]
+            if row["direction"] != "debit":
+                continue
+            is_correct = row["category"] == true_cat
+            is_nr = bool(row["needs_review"])
+            all_rows_info.append({
+                "row": row_num,
+                "description": row["description"],
+                "predicted": row["category"],
+                "true": true_cat,
+                "confidence": row["confidence"],
+                "source": row["source"],
+                "correct": is_correct,
+                "needs_review": is_nr,
+            })
+
+        silent_errors  = [r for r in all_rows_info if not r["correct"] and not r["needs_review"]]
+        caught_errors  = [r for r in all_rows_info if not r["correct"] and r["needs_review"]]
+        false_alarms   = [r for r in all_rows_info if r["correct"]     and r["needs_review"]]
+
+        _print_section("Escalation breakdown")
+        print(f"  Silent errors  (wrong, NOT flagged): {len(silent_errors)} rows  ← most dangerous")
+        print(f"  Caught errors  (wrong AND flagged) : {len(caught_errors)} rows")
+        print(f"  False alarms   (correct, flagged)  : {len(false_alarms)} rows")
+        print(f"  Planted ambiguous rows flagged     : {ambiguous_flagged}/{len(ambiguous_rows)}")
+
+        def _row_line(r: dict) -> str:
+            conf_str = f"{r['confidence']:.3f}" if r["confidence"] is not None else "n/a"
+            return (
+                f"    row {r['row']:>3}  {r['description'][:38]:<38}  "
+                f"pred={r['predicted']:<14}  true={r['true']:<14}  "
+                f"conf={conf_str}  src={r['source']}"
             )
+
+        if silent_errors:
+            print(f"\n  Silent errors ({len(silent_errors)}):")
+            for r in silent_errors:
+                print(_row_line(r))
+
+        if caught_errors:
+            print(f"\n  Caught errors ({len(caught_errors)}):")
+            for r in caught_errors:
+                print(_row_line(r))
+
+        if false_alarms:
+            print(f"\n  False alarms ({len(false_alarms)}):")
+            for r in false_alarms:
+                print(_row_line(r))
 
 
 if __name__ == "__main__":

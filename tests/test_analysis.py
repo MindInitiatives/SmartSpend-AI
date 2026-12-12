@@ -237,6 +237,15 @@ def test_monthly_totals_has_all_months(df_a):
     assert {"2026-09", "2026-10", "2026-11"}.issubset(months)
 
 
+def test_monthly_totals_nov_spend_exceeds_oct(df_a):
+    """Nov total (325,400.00) > Oct total (275,600.00) per truth.json november_vs_october."""
+    totals = {r["month"]: r for r in monthly_totals(df_a)}
+    assert Decimal(totals["2026-11"]["spend"]) > Decimal(totals["2026-10"]["spend"]), (
+        f"Expected Nov spend > Oct spend, got "
+        f"Nov={totals['2026-11']['spend']} Oct={totals['2026-10']['spend']}"
+    )
+
+
 def test_monthly_totals_net(df_a):
     totals = {r["month"]: r for r in monthly_totals(df_a)}
     for month, row in totals.items():

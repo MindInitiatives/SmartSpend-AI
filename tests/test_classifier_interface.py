@@ -323,54 +323,45 @@ def test_composite_no_disagreement_when_rules_agree():
 # ── 8. batched inference ──────────────────────────────────────────────────────
 
 def test_distilbert_batches_150_into_3_calls():
-    """150 debits with INFERENCE_BATCH_SIZE=64 → ceil(150/64)=3 forward passes."""
-    import torch
-    import torch.nn.functional as F
+    """150 debits with INFERENCE_BATCH_SIZE=64 → ceil(150/64)=3 forward passes.
+
+    Uses a fake _forward() so this test passes without torch installed.
+    """
+    import numpy as np
     from src.config import INFERENCE_BATCH_SIZE
     from smartspend.classifier.distilbert import DistilBertCategoriser
 
     assert INFERENCE_BATCH_SIZE == 64
 
-    class _FakeTokenizer:
-        def __call__(self, texts, **kw):
-            n = len(texts)
-            return {
-                "input_ids": torch.zeros(n, 64, dtype=torch.long),
-                "attention_mask": torch.ones(n, 64, dtype=torch.long),
-            }
+    call_count = [0]
 
-    class _FakeModel:
-        call_count = 0
-        def __call__(self, **kw):
-            n = kw["input_ids"].shape[0]
-            self.__class__.call_count += 1
-            logits = torch.zeros(n, 13)
-            return type("O", (), {"logits": logits})()
-        def to(self, d): return self
-        def eval(self): return self
+    def _fake_forward(texts: list) -> "np.ndarray":
+        call_count[0] += 1
+        return np.full((len(texts), 13), 1.0 / 13.0, dtype=np.float32)
 
     cat = DistilBertCategoriser.__new__(DistilBertCategoriser)
     cat._checkpoint = "dummy"
-    cat._model = _FakeModel()
-    cat._tokenizer = _FakeTokenizer()
-    cat._device = torch.device("cpu")
+    cat._model = object()   # won't be called; _forward is injected
+    cat._tokenizer = None
+    cat._device = None
+    cat._forward = _fake_forward  # inject no-torch implementation
 
     n_debits = 150
     txns = [
         Transaction(
-            id=f"t{i}", date=__import__("datetime").date(2026, 10, 1),
-            description=f"SHOPRITE ITEM {i}", amount=__import__("decimal").Decimal("100"),
+            id=f"t{i}",
+            date=__import__("datetime").date(2026, 10, 1),
+            description=f"SHOPRITE ITEM {i}",
+            amount=__import__("decimal").Decimal("100"),
             direction="debit",
         )
         for i in range(1, n_debits + 1)
     ]
 
-    _FakeModel.call_count = 0
     preds = cat.categorise(txns)
 
     assert len(preds) == n_debits
-    assert _FakeModel.call_count == 3   # ceil(150/64) == 3
-    # Order preserved
+    assert call_count[0] == 3   # ceil(150/64) == 3
     assert [p.transaction_id for p in preds] == [f"t{i}" for i in range(1, n_debits + 1)]
 
 

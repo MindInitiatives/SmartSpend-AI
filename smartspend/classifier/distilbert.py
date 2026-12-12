@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-
-import torch
-import torch.nn.functional as F
+from typing import Any
 
 from src.config import INFERENCE_BATCH_SIZE, ID2LABEL, CONFIDENCE_THRESHOLD
 from src.utils.text_cleaner import clean_text
@@ -29,7 +27,9 @@ _DEFAULT_CHECKPOINT = str(
 )
 
 
-def _select_device() -> torch.device:
+def _select_device() -> Any:
+    """Return the best available device; lazy-imports torch."""
+    import torch  # noqa: PLC0415
     if torch.backends.mps.is_available():
         return torch.device("mps")
     if torch.cuda.is_available():
@@ -42,20 +42,24 @@ class DistilBertCategoriser:
 
     Inference is split into batches of INFERENCE_BATCH_SIZE to avoid
     OOM on large transaction lists.  Output order matches input order.
+
+    torch is imported lazily inside _load() and _forward() so this module
+    can be imported on machines that do not have torch installed (e.g. for
+    running the rules or stub categoriser only).
     """
 
     def __init__(self, checkpoint: str = _DEFAULT_CHECKPOINT) -> None:
         self._checkpoint = checkpoint
-        self._model = None
-        self._tokenizer = None
-        self._device: torch.device | None = None
+        self._model: Any = None
+        self._tokenizer: Any = None
+        self._device: Any = None
 
     # ── lazy load ──────────────────────────────────────────────────────────────
 
     def _load(self) -> None:
         if self._model is not None:
             return
-        from transformers import (
+        from transformers import (  # noqa: PLC0415
             DistilBertForSequenceClassification,
             DistilBertTokenizerFast,
         )
@@ -66,6 +70,26 @@ class DistilBertCategoriser:
         )
         self._model.to(self._device)
         self._model.eval()
+
+    def _forward(self, texts: list[str]) -> Any:
+        """Run one mini-batch through the model; returns (n, 13) float32 array.
+
+        Extracted into its own method so tests can inject a fake implementation
+        without touching torch at all.
+        """
+        import torch  # noqa: PLC0415
+        import torch.nn.functional as F  # noqa: PLC0415
+        enc = self._tokenizer(
+            texts,
+            max_length=64,
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
+        )
+        enc = {k: v.to(self._device) for k, v in enc.items()}
+        with torch.no_grad():
+            logits = self._model(**enc).logits
+        return F.softmax(logits, dim=-1).cpu().numpy()
 
     # ── public interface ───────────────────────────────────────────────────────
 
@@ -99,17 +123,7 @@ class DistilBertCategoriser:
         all_probs: list = []
         for start in range(0, len(texts), INFERENCE_BATCH_SIZE):
             batch_texts = texts[start : start + INFERENCE_BATCH_SIZE]
-            enc = self._tokenizer(
-                batch_texts,
-                max_length=64,
-                padding="max_length",
-                truncation=True,
-                return_tensors="pt",
-            )
-            enc = {k: v.to(self._device) for k, v in enc.items()}
-            with torch.no_grad():
-                logits = self._model(**enc).logits
-            probs = F.softmax(logits, dim=-1).cpu().numpy()
+            probs = self._forward(batch_texts)
             all_probs.extend(probs)
 
         for list_pos, txn_idx in enumerate(debit_indices):

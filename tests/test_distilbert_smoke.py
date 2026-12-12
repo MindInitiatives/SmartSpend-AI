@@ -5,6 +5,8 @@ Slow smoke test: loads the real checkpoint and checks that the model
 produces valid probability distributions. Does NOT assert accuracy.
 
 Run with: pytest -m slow
+
+Skipped automatically on machines without torch.
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+
+torch = pytest.importorskip("torch", reason="torch not installed; skipping slow model tests")
 
 from smartspend.classifier.base import Transaction
 from smartspend.classifier.distilbert import DistilBertCategoriser
