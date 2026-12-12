@@ -1,5 +1,10 @@
 # SmartSpend AI - Python dependencies
 
+# Agent / API
+anthropic>=2.0.0
+python-dotenv>=1.0.0
+
+
 # Core ML
 torch>=2.1.0
 transformers>=4.38.0

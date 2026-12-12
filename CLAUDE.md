@@ -17,4 +17,4 @@ Guidance for Claude Code when working in this repository.
 
 - Never run `git commit` or `git push` on your own — always wait for the user's explicit go-ahead. The user reviews the diff before anything is committed.
 - Do not add `Co-Authored-By: Claude` (or any Claude/Anthropic attribution) to commit messages.
-- Do not make the commit message too long.
+- Do not make the commit message too long, just a single line commit.
