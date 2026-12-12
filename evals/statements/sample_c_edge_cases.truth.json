@@ -1,0 +1,21 @@
+{
+  "skipped_rows": [
+    {
+      "row_number": 1,
+      "reason": "blank amount"
+    },
+    {
+      "row_number": 2,
+      "reason": "unparseable date"
+    },
+    {
+      "row_number": 6,
+      "reason": "blank description"
+    }
+  ],
+  "true_category": {
+    "3": "Groceries",
+    "4": "Income",
+    "5": "Transport"
+  }
+}

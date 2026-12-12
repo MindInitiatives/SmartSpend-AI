@@ -1,0 +1,11 @@
+{
+  "name": "ng_bank_style",
+  "date_column": "Trans Date",
+  "date_formats": ["%d/%m/%Y", "%d-%m-%Y", "%d-%b-%Y", "%Y-%m-%d"],
+  "description_column": "Narration",
+  "debit_column": "Debit",
+  "credit_column": "Credit",
+  "balance_column": "Balance",
+  "currency": "NGN",
+  "_note": "Modelled loosely on common Nigerian bank CSV exports; not a copy of any real bank's template. Value Date column is accepted but ignored during parsing."
+}

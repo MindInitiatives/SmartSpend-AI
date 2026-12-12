@@ -1,0 +1,65 @@
+{
+  "true_category": {
+    "1": "Income",
+    "2": "Groceries",
+    "3": "Transport",
+    "4": "Subscription",
+    "5": "Subscription",
+    "6": "Airtime",
+    "7": "Food",
+    "8": "Airtime",
+    "9": "Transport",
+    "10": "Subscription",
+    "11": "Services",
+    "12": "Airtime",
+    "13": "Food",
+    "14": "Bills",
+    "15": "Groceries",
+    "16": "Transport",
+    "17": "Charity",
+    "18": "Food",
+    "19": "Services",
+    "20": "Transport",
+    "21": "Income",
+    "22": "Airtime",
+    "23": "Food",
+    "24": "Income",
+    "25": "Groceries",
+    "26": "Transport",
+    "27": "Subscription",
+    "28": "Subscription",
+    "29": "Food",
+    "30": "Airtime",
+    "31": "Subscription",
+    "32": "Airtime",
+    "33": "Transport",
+    "34": "Groceries",
+    "35": "Bills",
+    "36": "Food",
+    "37": "Transport",
+    "38": "Airtime",
+    "39": "Food",
+    "40": "Charity",
+    "41": "Services"
+  },
+  "subscriptions": [
+    {
+      "merchant": "Showmax",
+      "cadence": "monthly"
+    },
+    {
+      "merchant": "Apple Music",
+      "cadence": "monthly"
+    },
+    {
+      "merchant": "Canva",
+      "cadence": "monthly"
+    },
+    {
+      "merchant": "IPNX",
+      "cadence": "monthly"
+    }
+  ],
+  "ambiguous_rows": [],
+  "november_increase_causes": []
+}

@@ -1,0 +1,9 @@
+{
+  "name": "generic_signed",
+  "date_column": "Date",
+  "date_formats": ["%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%d-%b-%Y"],
+  "description_column": "Description",
+  "amount_column": "Amount",
+  "currency": "NGN",
+  "_note": "Positive Amount = debit (money out); negative Amount = credit (money in). Parentheses notation (value) is also treated as negative."
+}

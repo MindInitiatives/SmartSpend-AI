@@ -24,6 +24,9 @@ runs/
 # Claude Code session memory — local only, not for version control
 memory/
 
+# SQLite runtime database
+var/
+
 # Node.js (browser package)
 node_modules/
 dist/
