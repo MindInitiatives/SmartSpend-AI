@@ -22,20 +22,26 @@ from src.config import (
     PROCESSED_DIR, BEST_CKPT_DIR, CHECKPOINT_DIR,
 )
 
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+DEVICE = (
+    torch.device("cuda") if torch.cuda.is_available()
+    else torch.device("mps") if torch.backends.mps.is_available()
+    else torch.device("cpu")
+)
 
 
 def run_epoch(model, loader, optimizer=None, scheduler=None,
-              grad_clip=None, is_train=True):
+              grad_clip=None, is_train=True, label_smoothing=0.0):
     model.train() if is_train else model.eval()
     total_loss = correct = total = 0
+    loss_fn = (torch.nn.CrossEntropyLoss(label_smoothing=label_smoothing)
+               if label_smoothing > 0.0 and is_train else None)
 
     ctx = torch.enable_grad() if is_train else torch.no_grad()
     with ctx:
         for batch in tqdm(loader, desc="train" if is_train else "val", leave=False):
             batch = {k: v.to(DEVICE) for k, v in batch.items()}
             out   = model(**batch)
-            loss  = out.loss
+            loss  = loss_fn(out.logits, batch["labels"]) if loss_fn is not None else out.loss
 
             if is_train:
                 loss.backward()
@@ -68,7 +74,8 @@ def train(model, train_loader, val_loader, cfg, save_dir):
 
     for epoch in range(1, cfg["epochs"] + 1):
         tr_loss, tr_acc = run_epoch(model, train_loader, optimizer, scheduler,
-                                    cfg.get("grad_clip"), is_train=True)
+                                    cfg.get("grad_clip"), is_train=True,
+                                    label_smoothing=cfg.get("label_smoothing", 0.0))
         vl_loss, vl_acc = run_epoch(model, val_loader, is_train=False)
 
         saved = ""

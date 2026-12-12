@@ -4,8 +4,8 @@ __pycache__/
 venv/
 .env
 
-# Data — never commit real or processed data
-data/
+# Data — never commit real or processed data (top-level only)
+/data/
 
 # Model weights and binary artefacts
 checkpoints/

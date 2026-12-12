@@ -34,13 +34,13 @@ BILSTM_MAX_VOCAB = 8_000
 
 # ── Training hyperparameters ───────────────────────────────────────────────────
 DISTILBERT_CFG = {
-    "epochs":            5,
+    "epochs":            15,
     "batch_size":        32,
     "lr":                2e-5,
     "weight_decay":      0.01,
     "warmup_frac":       0.1,
     "grad_clip":         1.0,
-    "label_smoothing":   0.05,
+    "label_smoothing":   0.1,
 }
 
 BILSTM_CFG = {
@@ -66,7 +66,20 @@ TEST_RATIO  = 0.15
 THIN_CLASSES = [
     "Charity", "Allowance", "Gift",
     "Subscription", "Entertainment", "Health", "Airtime",
+    "Others", "Groceries", "Services", "Transport", "Bills",
 ]
+
+# Per-class overrides for thin categories that need extra synthetic rows.
+# Keys not listed here fall back to SYNTHETIC_PER_CLASS.
+THIN_CLASS_COUNTS: dict[str, int] = {
+    "Gift":      9_000,
+    "Charity":   9_000,
+    "Others":    9_000,
+    "Groceries": 9_000,
+    "Services":  9_000,
+    "Transport": 9_000,
+    "Bills":     9_000,
+}
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
 RAW_DIR        = "data/raw"
