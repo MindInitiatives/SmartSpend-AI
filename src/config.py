@@ -93,3 +93,6 @@ HUGGINGFACE_DATASET = "electricsheepafrica/nigerian-banking-retail-transactions"
 
 # ── Inference ──────────────────────────────────────────────────────────────────
 CONFIDENCE_THRESHOLD = 0.75
+
+# Fixed heuristic score assigned when a keyword rule matches; not a probability.
+RULE_CONFIDENCE = 0.9

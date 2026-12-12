@@ -21,6 +21,9 @@ model-export/vocab.json
 # Training run artefacts
 runs/
 
+# Claude Code session memory — local only, not for version control
+memory/
+
 # Node.js (browser package)
 node_modules/
 dist/
