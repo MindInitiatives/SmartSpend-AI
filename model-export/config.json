@@ -1,0 +1,137 @@
+{
+  "model_name": "SmartSpend AI",
+  "categories": [
+    "Others",
+    "Groceries",
+    "Entertainment",
+    "Health",
+    "Airtime",
+    "Gift",
+    "Services",
+    "Transport",
+    "Allowance",
+    "Subscription",
+    "Charity",
+    "Food",
+    "Bills"
+  ],
+  "id2label": {
+    "0": "Others",
+    "1": "Groceries",
+    "2": "Entertainment",
+    "3": "Health",
+    "4": "Airtime",
+    "5": "Gift",
+    "6": "Services",
+    "7": "Transport",
+    "8": "Allowance",
+    "9": "Subscription",
+    "10": "Charity",
+    "11": "Food",
+    "12": "Bills"
+  },
+  "label2id": {
+    "Others": 0,
+    "Groceries": 1,
+    "Entertainment": 2,
+    "Health": 3,
+    "Airtime": 4,
+    "Gift": 5,
+    "Services": 6,
+    "Transport": 7,
+    "Allowance": 8,
+    "Subscription": 9,
+    "Charity": 10,
+    "Food": 11,
+    "Bills": 12
+  },
+  "confidence_threshold": 0.75,
+  "model_type": "distilbert",
+  "quantised": true,
+  "tfjs_model_url": "tfjs/model.json",
+  "vocab_url": "vocab.json",
+  "noise_patterns": [
+    "\\bpos\\s*(purchase|term|txn|terminal)?\\s*\\d*\\b",
+    "\\batm\\s*(withdrawal|wdl|cash)?\\b",
+    "\\bnip\\s*(credit|debit|transfer)?\\s*(from|to)?\\b",
+    "\\bneft\\b",
+    "\\bussd\\b",
+    "\\bmob(ile)?\\s*(trf|transfer|banking)?\\b",
+    "\\bweb\\s*(pay|payment|banking)?\\b",
+    "\\bft\\d{8,}\\b",
+    "\\b\\d{10,}\\b",
+    "\\b0[7-9]\\d{9}\\b",
+    "\\*{2,}[\\w\\d]*",
+    "\\b(lagos|abuja|ph|kano|ibadan|enugu|owerri|warri|kaduna)\\b",
+    "\\b(ltd|plc|nig\\.?|nigeria|limited|co\\.?)\\b",
+    "[^\\w\\s\\-&']",
+    "\\s{2,}"
+  ],
+  "keyword_rules": [
+    {
+      "pattern": "\\b(mtn|airtel|glo|9mobile|smile|spectranet|ipnx|airtime|data bundle|recharge)\\b",
+      "category": "Airtime"
+    },
+    {
+      "pattern": "\\b(shoprite|spar|ebeano|grand square|hubmart|justrite)\\b",
+      "category": "Groceries"
+    },
+    {
+      "pattern": "\\b(chicken republic|the place|bukka|mama cass|tastee|mr biggs|kfc|cold stone|dominos?)\\b",
+      "category": "Food"
+    },
+    {
+      "pattern": "\\b(dstv|gotv|startimes|multichoice)\\b",
+      "category": "Bills"
+    },
+    {
+      "pattern": "\\b(ekedc|ikedc|aedc|phedc|eedc|phcn|nepa|electricity|prepaid meter)\\b",
+      "category": "Bills"
+    },
+    {
+      "pattern": "\\b(nnpc|oando|total|mobil|conoil|forte oil|petrol|fuel station)\\b",
+      "category": "Transport"
+    },
+    {
+      "pattern": "\\b(uber|bolt|taxify|indriver|gigm|god is good|chisco)\\b",
+      "category": "Transport"
+    },
+    {
+      "pattern": "\\b(healthplus|medplus|alpha pharma|reddington|lagoon hospital|hygeia|nhis)\\b",
+      "category": "Health"
+    },
+    {
+      "pattern": "\\b(genesis cinema|silverbird|filmhouse|imax|steam|playstation|xbox)\\b",
+      "category": "Entertainment"
+    },
+    {
+      "pattern": "\\b(netflix|showmax|spotify|apple music|boomplay|iroko|youtube premium|amazon prime)\\b",
+      "category": "Subscription"
+    },
+    {
+      "pattern": "\\b(opay|palmpay|kuda|moniepoint|flutterwave|piggyvest|cowrywise|carbon|fairmoney)\\b",
+      "category": "Services"
+    },
+    {
+      "pattern": "\\b(jumia|konga|jiji|payporte)\\b",
+      "category": "Services"
+    },
+    {
+      "pattern": "\\b(donation|charity|tithe|offering|zakat|sadaqah|church|mosque)\\b",
+      "category": "Charity"
+    },
+    {
+      "pattern": "\\b(gift card|gift voucher|voucher|jumia gift)\\b",
+      "category": "Gift"
+    },
+    {
+      "pattern": "\\b(allowance|upkeep|pocket money|school fees|child support)\\b",
+      "category": "Allowance"
+    }
+  ],
+  "cls_token_id": 101,
+  "sep_token_id": 102,
+  "pad_token_id": 0,
+  "unk_token_id": 100,
+  "max_len": 64
+}
