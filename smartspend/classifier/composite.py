@@ -1,8 +1,9 @@
 """
 smartspend/classifier/composite.py
 ────────────────────────────────────
-Composite categoriser: uses a primary (ML) prediction and falls back to
-a rules-based prediction when the primary is uncertain.
+Composite categoriser: uses a primary (ML) prediction, falls back to
+rules when the primary is uncertain, and flags disagreement when a
+confident primary and the rules point to different categories.
 
 Credits are pre-screened and returned as Income before either model is
 called, so neither the primary nor the fallback ever sees a credit.
@@ -16,19 +17,15 @@ from smartspend.classifier.base import Categoriser, Prediction, Transaction
 
 class CompositeCategoriser:
     """
-    Routing logic:
+    Routing logic (debits only; credits always return Income):
 
-    1. Credits are returned as Income (source "direction") without calling
-       either the primary or the fallback.
-    2. For debits, the primary is called first.
-       - primary.needs_review is False → keep the primary prediction.
-       - primary.needs_review is True AND fallback matched a rule
-         (fallback.confidence > 0.0) → return the fallback with
-         source="rules_fallback"; needs_review is re-evaluated against
-         CONFIDENCE_THRESHOLD.
-       - primary.needs_review is True AND fallback did not match
-         (fallback.confidence == 0.0) → keep the primary, still flagged
-         for review.
+    1. Primary confident, rules agree or no rule → keep primary unchanged.
+    2. Primary confident, rules matched a DIFFERENT category → keep primary
+       category but set source="disagreement", needs_review=True, and record
+       the rule's category in Prediction.rule_category for human inspection.
+    3. Primary uncertain (needs_review=True) and rules matched → return the
+       rule prediction with source="rules_fallback".
+    4. Primary uncertain and rules did not match → keep primary, still flagged.
     """
 
     def __init__(self, primary: Categoriser, fallback: Categoriser) -> None:
@@ -64,7 +61,21 @@ class CompositeCategoriser:
             primary = primary_preds[list_pos]
             fallback = fallback_preds[list_pos]
 
-            if primary.needs_review and fallback.confidence > 0.0:
+            rule_matched = fallback.confidence > 0.0
+
+            if not primary.needs_review and rule_matched and fallback.category != primary.category:
+                # Case 2: confident primary but rules disagree — flag for review.
+                result[txn_idx] = Prediction(
+                    transaction_id=primary.transaction_id,
+                    category=primary.category,
+                    confidence=primary.confidence,
+                    source="disagreement",
+                    needs_review=True,
+                    top_k=primary.top_k,
+                    rule_category=fallback.category,
+                )
+            elif primary.needs_review and rule_matched:
+                # Case 3: uncertain primary, rules matched — use the rule.
                 result[txn_idx] = Prediction(
                     transaction_id=fallback.transaction_id,
                     category=fallback.category,
@@ -74,6 +85,7 @@ class CompositeCategoriser:
                     top_k=fallback.top_k,
                 )
             else:
+                # Cases 1 and 4: keep primary as-is.
                 result[txn_idx] = primary
 
         return result  # type: ignore[return-value]

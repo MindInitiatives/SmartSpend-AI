@@ -247,3 +247,72 @@ def test_get_categoriser_env_var(monkeypatch):
     monkeypatch.setenv("SMARTSPEND_CATEGORISER", "stub")
     c = get_categoriser()
     assert isinstance(c, StubCategoriser)
+
+
+# ── 6. word-boundary false-positive prevention ────────────────────────────────
+
+def test_global_accelerex_does_not_match_airtime():
+    # "glo" is a substring of "global" — must NOT fire with word-boundary rules.
+    preds = RulesCategoriser().categorise([_txn("GLOBAL ACCELEREX POS")])
+    p = preds[0]
+    assert p.category != "Airtime", (
+        f"'global' should not match keyword 'glo'; got category={p.category}"
+    )
+    assert p.category == "Others"
+
+
+def test_sparkle_lounge_does_not_match_groceries():
+    # "spar" is a substring of "sparkle" — must NOT fire with word-boundary rules.
+    preds = RulesCategoriser().categorise([_txn("SPARKLE LOUNGE LEKKI")])
+    p = preds[0]
+    assert p.category != "Groceries", (
+        f"'sparkle' should not match keyword 'spar'; got category={p.category}"
+    )
+    assert p.category == "Others"
+
+
+def test_mtn_airtime_still_matches():
+    preds = RulesCategoriser().categorise([_txn("MTN AIRTIME 08031234567")])
+    assert preds[0].category == "Airtime"
+
+
+def test_total_energies_still_matches_transport():
+    preds = RulesCategoriser().categorise([_txn("TOTAL ENERGIES IKOYI")])
+    assert preds[0].category == "Transport"
+
+
+# ── 7. composite disagreement flagging ───────────────────────────────────────
+
+def test_composite_flags_disagreement():
+    # Confident primary says "Food"; rules say "Transport" (via "uber").
+    primary_pred = _fixed_pred(
+        tid="t1", category="Food", confidence=0.92, needs_review=False
+    )
+    fake_primary = _FakeCategoriser([primary_pred])
+    composite = CompositeCategoriser(fake_primary, RulesCategoriser())
+
+    txns = [_txn("UBER TRIP LEKKI", tid="t1")]
+    preds = composite.categorise(txns)
+
+    p = preds[0]
+    assert p.category == "Food"          # primary category kept
+    assert p.source == "disagreement"
+    assert p.needs_review is True
+    assert p.rule_category == "Transport"
+
+
+def test_composite_no_disagreement_when_rules_agree():
+    # Confident primary says "Airtime"; rules also match "Airtime".
+    primary_pred = _fixed_pred(
+        tid="t1", category="Airtime", confidence=0.95, needs_review=False
+    )
+    fake_primary = _FakeCategoriser([primary_pred])
+    composite = CompositeCategoriser(fake_primary, RulesCategoriser())
+
+    txns = [_txn("MTN AIRTIME 08031234567", tid="t1")]
+    preds = composite.categorise(txns)
+
+    p = preds[0]
+    assert p.source != "disagreement"
+    assert p.needs_review is False
+    assert p.rule_category is None
