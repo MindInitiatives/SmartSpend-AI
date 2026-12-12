@@ -11,6 +11,10 @@
     {
       "row_number": 6,
       "reason": "blank description"
+    },
+    {
+      "row_number": 7,
+      "reason": "unexpected column count"
     }
   ],
   "true_category": {

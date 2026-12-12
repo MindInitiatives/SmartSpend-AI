@@ -11,6 +11,8 @@ from decimal import Decimal
 
 import pytest
 
+from pathlib import Path
+
 from smartspend.classifier.base import Prediction, Transaction
 from smartspend.classifier.composite import CompositeCategoriser
 from smartspend.classifier.rules import RulesCategoriser
@@ -316,3 +318,83 @@ def test_composite_no_disagreement_when_rules_agree():
     assert p.source != "disagreement"
     assert p.needs_review is False
     assert p.rule_category is None
+
+
+# ── 8. batched inference ──────────────────────────────────────────────────────
+
+def test_distilbert_batches_150_into_3_calls():
+    """150 debits with INFERENCE_BATCH_SIZE=64 → ceil(150/64)=3 forward passes."""
+    import torch
+    import torch.nn.functional as F
+    from src.config import INFERENCE_BATCH_SIZE
+    from smartspend.classifier.distilbert import DistilBertCategoriser
+
+    assert INFERENCE_BATCH_SIZE == 64
+
+    class _FakeTokenizer:
+        def __call__(self, texts, **kw):
+            n = len(texts)
+            return {
+                "input_ids": torch.zeros(n, 64, dtype=torch.long),
+                "attention_mask": torch.ones(n, 64, dtype=torch.long),
+            }
+
+    class _FakeModel:
+        call_count = 0
+        def __call__(self, **kw):
+            n = kw["input_ids"].shape[0]
+            self.__class__.call_count += 1
+            logits = torch.zeros(n, 13)
+            return type("O", (), {"logits": logits})()
+        def to(self, d): return self
+        def eval(self): return self
+
+    cat = DistilBertCategoriser.__new__(DistilBertCategoriser)
+    cat._checkpoint = "dummy"
+    cat._model = _FakeModel()
+    cat._tokenizer = _FakeTokenizer()
+    cat._device = torch.device("cpu")
+
+    n_debits = 150
+    txns = [
+        Transaction(
+            id=f"t{i}", date=__import__("datetime").date(2026, 10, 1),
+            description=f"SHOPRITE ITEM {i}", amount=__import__("decimal").Decimal("100"),
+            direction="debit",
+        )
+        for i in range(1, n_debits + 1)
+    ]
+
+    _FakeModel.call_count = 0
+    preds = cat.categorise(txns)
+
+    assert len(preds) == n_debits
+    assert _FakeModel.call_count == 3   # ceil(150/64) == 3
+    # Order preserved
+    assert [p.transaction_id for p in preds] == [f"t{i}" for i in range(1, n_debits + 1)]
+
+
+# ── 9. repo-relative paths ────────────────────────────────────────────────────
+
+def test_checkpoint_path_is_repo_relative(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    from smartspend.classifier.distilbert import _DEFAULT_CHECKPOINT
+    p = Path(_DEFAULT_CHECKPOINT)
+    assert p.is_absolute(), "Checkpoint path must be absolute (repo-relative)"
+    assert str(tmp_path) not in str(p), "Checkpoint path must not depend on cwd"
+
+
+def test_store_default_path_is_repo_relative(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    import smartspend.store.db as db_mod
+    p = db_mod._DEFAULT_DB_PATH
+    assert p.is_absolute(), "Default DB path must be absolute (repo-relative)"
+    assert str(tmp_path) not in str(p), "Default DB path must not depend on cwd"
+
+
+def test_rules_still_works_after_chdir(tmp_path, monkeypatch):
+    from smartspend.classifier import get_categoriser
+    monkeypatch.chdir(tmp_path)
+    c = get_categoriser("rules")
+    preds = c.categorise([_txn("MTN AIRTIME 500")])
+    assert preds[0].category == "Airtime"

@@ -34,6 +34,14 @@ from smartspend.statements.base import ParseResult
 from smartspend.statements.registry import get_parser
 from src.utils.text_cleaner import clean_text
 
+# Repo root is two packages above this file (smartspend/store/db.py)
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+_DEFAULT_DB_PATH: Path = (
+    Path(os.environ.get("SMARTSPEND_DB", ""))
+    if os.environ.get("SMARTSPEND_DB")
+    else _REPO_ROOT / "var" / "smartspend.db"
+)
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS statements (
     id          TEXT PRIMARY KEY,
@@ -108,7 +116,7 @@ class SmartSpendStore:
 
     def __init__(self, path: str | Path | None = None) -> None:
         if path is None:
-            path = Path(os.environ.get("SMARTSPEND_DB", "var/smartspend.db"))
+            path = _DEFAULT_DB_PATH
         self._path = Path(path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(str(self._path))

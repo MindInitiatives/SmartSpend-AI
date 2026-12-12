@@ -414,6 +414,17 @@ def _write_sample_c(out_path: Path) -> dict:
         w("28/11/2026", "", "5000.00")
         rows_meta.append({"row_number": 6, "skipped": True, "reason": "blank description"})
 
+        # Row 7: extra column → skipped (more columns than header)
+        # Written manually since csv.writer would handle it normally
+        fh.seek(0, 2)  # seek to end before writing raw line
+        import io as _io  # noqa: PLC0415
+        pass  # written below outside of DictWriter context
+
+    # Append the extra-column row directly as raw text
+    with open(out_path, "a", newline="", encoding="utf-8") as fh:
+        fh.write("01/12/2026,EXTRA COL ROW,2000.00,UNEXPECTED\n")
+    rows_meta.append({"row_number": 7, "skipped": True, "reason": "unexpected column count"})
+
     skipped_rows = [r for r in rows_meta if r.get("skipped")]
     good_rows = [r for r in rows_meta if not r.get("skipped")]
 

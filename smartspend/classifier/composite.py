@@ -61,7 +61,7 @@ class CompositeCategoriser:
             primary = primary_preds[list_pos]
             fallback = fallback_preds[list_pos]
 
-            rule_matched = fallback.confidence > 0.0
+            rule_matched = fallback.rule_category is not None
 
             if not primary.needs_review and rule_matched and fallback.category != primary.category:
                 # Case 2: confident primary but rules disagree — flag for review.

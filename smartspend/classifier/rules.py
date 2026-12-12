@@ -71,6 +71,7 @@ class RulesCategoriser:
                         source="rules",
                         needs_review=RULE_CONFIDENCE < CONFIDENCE_THRESHOLD,
                         top_k=[(category, RULE_CONFIDENCE)],
+                        rule_category=category,  # signals that a rule fired
                     )
                 )
             else:

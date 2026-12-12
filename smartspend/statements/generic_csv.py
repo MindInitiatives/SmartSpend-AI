@@ -133,7 +133,19 @@ class GenericCsvParser:
                 actual = col_map.get(col_name.lower(), col_name)
                 return (row.get(actual) or "").strip()
 
+            n_header = len(header)
+
             for row_number, raw_row in enumerate(reader, start=1):
+                # DictReader puts extra columns under None key
+                if None in raw_row:
+                    n_got = n_header + len(raw_row[None])
+                    skipped.append(SkippedRow(
+                        row_number=row_number,
+                        reason=f"unexpected column count (got {n_got}, expected {n_header})",
+                        raw={k: v for k, v in raw_row.items() if k is not None},
+                    ))
+                    continue
+
                 raw_norm = {k.strip(): (v or "").strip()
                             for k, v in raw_row.items() if k}
 

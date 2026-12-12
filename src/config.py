@@ -96,3 +96,6 @@ CONFIDENCE_THRESHOLD = 0.75
 
 # Fixed heuristic score assigned when a keyword rule matches; not a probability.
 RULE_CONFIDENCE = 0.9
+
+# Maximum number of debit texts sent to the model in one forward pass.
+INFERENCE_BATCH_SIZE = 64

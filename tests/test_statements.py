@@ -226,7 +226,24 @@ def test_sample_b_parses_zero_skipped():
 def test_sample_c_has_skipped_rows():
     path = EVALS / "sample_c_edge_cases.csv"
     result = get_parser(_header_of(path)).parse(str(path))
-    assert len(result.skipped) == 3
+    assert len(result.skipped) == 4
     assert len(result.transactions) == 3
     for s in result.skipped:
         assert s.reason, "Every skipped row must have a non-empty reason"
+
+
+def test_extra_column_row_is_skipped(tmp_path):
+    p = tmp_path / "extra.csv"
+    with open(p, "w", newline="") as f:
+        f.write("Date,Description,Amount\n")
+        f.write("01/10/2026,NORMAL ROW,5000.00\n")
+        f.write("02/10/2026,EXTRA COLS,8000.00,SURPRISE\n")  # 4 cols vs 3
+        f.write("03/10/2026,ANOTHER NORMAL,3000.00\n")
+    with open(p, newline="") as f:
+        header = [h.strip() for h in next(csv.reader(f))]
+    result = get_parser(header).parse(str(p))
+    assert len(result.transactions) == 2
+    assert len(result.skipped) == 1
+    assert "unexpected column count" in result.skipped[0].reason
+    assert "got 4" in result.skipped[0].reason
+    assert "expected 3" in result.skipped[0].reason
