@@ -93,7 +93,7 @@ def run_agent(
         _check_model(client, model)
 
     if store is None:
-        from smartspend.store.db import Store
+        from smartspend.store.db import SmartSpendStore as Store
         store = Store()
 
     registry = ToolRegistry(store, categoriser_name)
